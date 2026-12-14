@@ -1,0 +1,255 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: #06090c;
+}
+
+body {
+  @apply bg-ink font-sans text-paper antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(37, 194, 232, 0.35);
+  color: #fff;
+}
+
+/* Subtle film grain over everything */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- range sliders ---------- */
+.sonora-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #25c2e8 var(--fill, 50%),
+    rgba(232, 238, 242, 0.16) var(--fill, 50%)
+  );
+  outline-offset: 6px;
+  cursor: pointer;
+}
+.sonora-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #e9eff3;
+  border: 2px solid #0b1116;
+  box-shadow: 0 0 0 1px rgba(232, 238, 242, 0.35);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.sonora-range::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  background: #7dd8f0;
+}
+.sonora-range::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #e9eff3;
+  border: 2px solid #0b1116;
+  box-shadow: 0 0 0 1px rgba(232, 238, 242, 0.35);
+}
+.sonora-range:focus-visible {
+  outline: 2px solid #25c2e8;
+}
+
+/* ---------- equaliser bars on playing cards ---------- */
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: rgba(6, 9, 12, 0.55);
+  backdrop-filter: blur(6px);
+}
+.eq span {
+  width: 3px;
+  border-radius: 2px;
+  background: #25c2e8;
+  animation: eq-bounce 1.1s ease-in-out infinite;
+}
+.eq span:nth-child(1) { height: 55%; animation-delay: 0s; }
+.eq span:nth-child(2) { height: 95%; animation-delay: 0.18s; }
+.eq span:nth-child(3) { height: 70%; animation-delay: 0.36s; }
+.eq span:nth-child(4) { height: 85%; animation-delay: 0.09s; }
+@keyframes eq-bounce {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+/* ---------- sound card entrance (also used on filter change) ---------- */
+.sound-card {
+  animation: card-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(26px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- marquee ---------- */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 36s linear infinite;
+}
+.marquee-track:hover { animation-play-state: paused; }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- split-flap clock ---------- */
+.flip-clock {
+  --flip-size: clamp(3.4rem, 13.5vw, 8.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  font-size: var(--flip-size);
+  line-height: 1;
+}
+.flip-digit {
+  position: relative;
+  display: block;
+  width: 0.78em;
+  height: 1.18em;
+  perspective: 4.2em;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 500;
+  color: #eef4f8;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.5));
+}
+.flip-face,
+.flip-flap {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1a242e 0%, #121a22 100%);
+}
+.flip-face-top,
+.flip-flap-top {
+  top: 0;
+  border-radius: 0.09em 0.09em 0 0;
+}
+.flip-face-bottom,
+.flip-flap-bottom {
+  bottom: 0;
+  border-radius: 0 0 0.09em 0.09em;
+  background: linear-gradient(180deg, #0d141b 0%, #131d27 100%);
+}
+.flip-char {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 200%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.flip-face-top .flip-char,
+.flip-flap-top .flip-char { top: 0; }
+.flip-face-bottom .flip-char,
+.flip-flap-bottom .flip-char { bottom: 0; }
+
+.flip-flap-top {
+  transform-origin: bottom;
+  animation: flip-top 0.3s cubic-bezier(0.55, 0, 0.85, 0.36) both;
+  z-index: 3;
+  backface-visibility: hidden;
+}
+.flip-flap-bottom {
+  transform-origin: top;
+  transform: rotateX(90deg);
+  animation: flip-bottom 0.3s cubic-bezier(0.15, 0.6, 0.35, 1) 0.3s both;
+  z-index: 3;
+  backface-visibility: hidden;
+}
+@keyframes flip-top {
+  from { transform: rotateX(0deg); filter: brightness(1); }
+  to { transform: rotateX(-90deg); filter: brightness(0.55); }
+}
+@keyframes flip-bottom {
+  from { transform: rotateX(90deg); filter: brightness(0.55); }
+  to { transform: rotateX(0deg); filter: brightness(1); }
+}
+.flip-split {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: rgba(0, 0, 0, 0.72);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
+  z-index: 4;
+}
+.flip-colon {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22em;
+  padding: 0 0.02em;
+}
+.flip-colon span {
+  width: 0.09em;
+  height: 0.09em;
+  border-radius: 50%;
+  background: #25c2e8;
+  opacity: 0.85;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  /* Gentler, not frozen: the owner explicitly wants visible motion,
+     and Windows animation-off reports as reduced-motion in Chrome. */
+  .marquee-track { animation-duration: 90s !important; }
+  .flip-flap-top,
+  .flip-flap-bottom {
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.35s !important;
+  }
+}
+
+/* ---------- timer toast + fullscreen overlay ---------- */
+.timer-toast { animation: timer-toast-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes timer-toast-in {
+  from { opacity: 0; transform: translate(-50%, -10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.timer-overlay { animation: timer-overlay-in 0.4s ease-out both; }
+.timer-overlay:fullscreen { background: #06090c; }
+@keyframes timer-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- state scenes: real nature video montage ---------- */
+.state-overlay { animation: timer-overlay-in 0.45s ease-out both; }
+.state-overlay:fullscreen { background: #06090c; }
